@@ -135,6 +135,7 @@ const calcDamageYokaiwatch3 = (
     attackerStatus,
     defenderStatus,
     movePower,
+    attackNumber,
     weakAttribute,
     critical,
     guard,
@@ -151,19 +152,17 @@ const calcDamageYokaiwatch3 = (
 
     // 計算式
     
+    const X = movePower * attackNumber + attackerStatus*attackMultiply*jin;
     if (isPhysic) {
-        damage = attackerStatus * attackMultiply * jin * 0.3 + movePower * 1.5;
+        damage = (X/1.8 - defenderStatus*defenderMultiply/2.9) / attackNumber;
+        // クリティカル時に守りの値を減らす処理(後で作る)
     } else {
-        damage = attackerStatus * attackMultiply * jin + movePower * 0.5;
+        damage = weakAttribute * X/2.3 / attackNumber;
     }
-    // 全体補正
-    if (isPhysic) {
-        damage -= defenderStatus * defenderMultiply * 0.12;
-        damage -= 27;
-    }
+
     damage *= critical;
     damage *= guard;
-    damage *= 1.1 ** asobi;
+    damage *= 1 + (0.1 ** asobi);
     damage *= positionMultiply;
     damage *= weakAttribute;
 
@@ -185,9 +184,9 @@ const calcDamageYokaiwatch3 = (
 
 // 最前列だと最後列と比較し攻撃は1.2倍になり、妖術は1/1.2倍になる
 const positionMultiplyDict = {
-    "front": [1.2, 1/1.2],
-    "center": [1.1, 1/1.1],
-    "back": [1, 1]
+    "front": [1.1, 0.9],
+    "center": [1.0, 1.0],
+    "back": [0.9, 1.1]
 };
 
 
@@ -205,6 +204,7 @@ const attackerStatusMenu = document.querySelector('.damage-settingMenu[data-sett
 const defenderStatusMenu = document.querySelector('.damage-settingMenu[data-setting-type="defenderStatus"]');
 const movePowerMenu = document.querySelector('.damage-settingMenu[data-setting-type="movePower"]');
 
+const attackNumberMenu = document.querySelector('.damage-settingMenu[data-setting-type="attackNumber"]');
 const weakAttributeMenu = document.querySelector('.damage-settingMenu[data-setting-type="weakAttribute"]');
 const criticalMenu = document.querySelector('.damage-settingMenu[data-setting-type="critical"]');
 const guardMenu = document.querySelector('.damage-settingMenu[data-setting-type="guard"]');
@@ -228,6 +228,7 @@ const displayCalcDamageResult = () => {
     const defenderStatus = Number(defenderStatusMenu.value);
     const movePower = Number(movePowerMenu.value);
 
+    const attackNumber = Number(attackNumberMenu.value);
     const weakAttribute = Number(weakAttributeMenu.value);
     const critical = Number(criticalMenu.value);
     const guard = Number(guardMenu.value);
@@ -264,6 +265,7 @@ const displayCalcDamageResult = () => {
         attackerStatus,
         defenderStatus,
         movePower,
+        attackNumber,
         weakAttribute,
         critical,
         guard,
