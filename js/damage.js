@@ -162,7 +162,7 @@ const calcDamageYokaiwatch3 = (
 
     damage *= critical;
     damage *= guard;
-    damage *= 1 + (0.1 ** asobi);
+    damage *= 1 + (0.1 * asobi);
     damage *= positionMultiply;
     damage *= weakAttribute;
 
