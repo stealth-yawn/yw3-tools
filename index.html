@@ -227,7 +227,7 @@
         </div>
 
         
-        <p>引用:<a href="https://youtu.be/BW-e_PkYmgc?si=6LN2oGyOcPqlxWW2" target="_blank">【妖怪ウォッチ2検証】ダメージの計算式について考察したい</a></p>
+        <p>引用:<a href="https://mtwildwood.net/ja/damage.php?g=yw3" target="_blank">Damage Formulas & Calculations - Mt. Wildwood Wiki</a></p>
     </div>
 
 
@@ -331,23 +331,33 @@
 
 
                     <div class="tool-body-settingContent">
+                        <p>通常妖怪の表示</p>
+                        <select name="ボスの表示" class="yokaiList-settingMenu" data-setting-type="boss">
+                            <option value="noDisplay" selected>通常のみ表示</option>
+                            <option value="display">全て表示する</option>
+                            <option value="onlyDisplay">通常を表示しない</option>
+                        </select>
+                    </div>
+
+
+                    <div class="tool-body-settingContent">
                         <p>表示順</p>
                         <select name="表示順" class="yokaiList-settingMenu" data-setting-type="order">
-                            <option value="no" selected>番号順</option>
-                            <option value="status-HP">HP順</option>
-                            <option value="status-力">ちから順</option>
-                            <option value="status-妖力">ようりょく順</option>
-                            <option value="status-守り">まもり順</option>
-                            <option value="status-素早さ">すばやさ順</option>
+                            <option value="dexNo" selected>番号順</option>
+                            <option value="status-hp">HP順</option>
+                            <option value="status-str">ちから順</option>
+                            <option value="status-spi">ようりょく順</option>
+                            <option value="status-def">まもり順</option>
+                            <option value="status-spd">すばやさ順</option>
                             <option value="status-total">総合順</option>
                             <option value="ランク">ランク順</option>
                             <option value="妖怪名">名前順</option>
-                            <option value="status-add-力+素早さ">ちから+すばやさ順</option>
-                            <option value="status-add-妖力+素早さ">ようりょく+すばやさ順</option>
-                            <option value="status-add-HP+素早さ">HP+すばやさ順</option>
-                            <option value="status-add-力+HP">ちから+HP順</option>
-                            <option value="status-add-妖力+HP">ようりょく+HP順</option>
-                            <option value="status-add-HP+守り">HP+まもり順</option>
+                            <option value="status-add-str+spd">ちから+すばやさ順</option>
+                            <option value="status-add-spi+spd">ようりょく+すばやさ順</option>
+                            <option value="status-add-hp+spd">HP+すばやさ順</option>
+                            <option value="status-add-str+hp">ちから+HP順</option>
+                            <option value="status-add-spi+hp">ようりょく+HP順</option>
+                            <option value="status-add-hp+def">HP+まもり順</option>
                         </select>
                     </div>
 
@@ -505,8 +515,7 @@
 
             
         </div>
-
-        <p>引用:<a href="https://spwiki.net/youkaiwatch3/" target="_blank">妖怪ウォッチ3 最速攻略wiki</a></p>
+        
     </div>
 
 

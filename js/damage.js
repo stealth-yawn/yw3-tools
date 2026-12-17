@@ -303,6 +303,6 @@ for (const menu of damageSettingMenu) {
 
 
 // ダメージ計算式のソース
-// https://youtu.be/BW-e_PkYmgc?si=6LN2oGyOcPqlxWW2
+// https://mtwildwood.net/ja/damage.php?g=yw3
 
 

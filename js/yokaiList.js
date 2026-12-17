@@ -72,26 +72,26 @@ const createInfo = (labelText, className, value) => {
 };
 
 const createYokaiElement = (data) => {
-    const status = data.Lv99; // Lv99のステータスのみ使用
+    const status = data.isBoss ? data.stats.lv1 : data.stats.lv99; // Lv99のステータスのみ使用
 
     // ---- ヘッダー ----
     const header = el("div", "flex yokaiList-yokai-header", {
         children: [
             el("p", "yokaiList-yokai-no", {
-                text: String(data.no).padStart(3, "0"),
+                text: data.dexNo ? String(data.dexNo).padStart(3, "0") : "???",
             }),
             el("div", "yokaiList-yokai-header-nameAndSoOn flex spaceBetween", {
                 children: [
-                    el("p", "yokaiList-yokai-妖怪名", { text: data.妖怪名 }),
+                    el("p", "yokaiList-yokai-妖怪名", { text: data.name }),
                     el("div", "flex yokaiList-yokai-header-nameAndSoOn-classAndRank", {
                         children: [
                             el("p", "yokaiList-yokai-種族", {
-                                text: data.種族,
-                                attrs: { "data-yokaiClass": data.種族 },
+                                text: data.tribe,
+                                attrs: { "data-yokaiClass": data.tribe },
                             }),
                             el("p", "yokaiList-yokai-ランク", {
-                                text: data.ランク,
-                                attrs: { "data-rank": data.ランク },
+                                text: data.rank,
+                                attrs: { "data-rank": data.rank },
                             }),
                         ],
                     }),
@@ -110,7 +110,7 @@ const createYokaiElement = (data) => {
                     el("div", "yokaiList-yokai-hpWrapper flex marginBottom", {
                         children: [
                             el("p", "yokaiList-yokai-smallName", { text: "HP" }),
-                            el("p", "yokaiList-yokai-status-HP", { text: status.HP }),
+                            el("p", "yokaiList-yokai-status-HP", { text: status.hp }),
                         ],
                     }),
                     el("div", "flex spaceAround fullWidth", {
@@ -118,13 +118,13 @@ const createYokaiElement = (data) => {
                             el("div", "yokaiList-yokai-contentWrapper flex marginBottom", {
                                 children: [
                                     el("p", "yokaiList-yokai-smallName", { text: "とくい" }),
-                                    el("p", "yokaiList-yokai-得意属性", { text: data.得意属性 }),
+                                    el("p", "yokaiList-yokai-得意属性", { text: data.strongElement }),
                                 ],
                             }),
                             el("div", "yokaiList-yokai-contentWrapper flex marginBottom", {
                                 children: [
                                     el("p", "yokaiList-yokai-smallName", { text: "ニガテ" }),
-                                    el("p", "yokaiList-yokai-苦手属性", { text: data.苦手属性 }),
+                                    el("p", "yokaiList-yokai-苦手属性", { text: data.weakElement }),
                                 ],
                             }),
                         ],
@@ -137,14 +137,14 @@ const createYokaiElement = (data) => {
                 children: [
                     el("div", "flex spaceAround fullWidth", {
                         children: [
-                            createStatus("ちから", "yokaiList-yokai-status-力", status.力),
-                            createStatus("ようりょく", "yokaiList-yokai-status-妖力", status.妖力),
+                            createStatus("ちから", "yokaiList-yokai-status-力", status.str),
+                            createStatus("ようりょく", "yokaiList-yokai-status-妖力", status.spi),
                         ],
                     }),
                     el("div", "flex spaceAround fullWidth", {
                         children: [
-                            createStatus("まもり", "yokaiList-yokai-status-守り", status.守り),
-                            createStatus("すばやさ", "yokaiList-yokai-status-素早さ", status.素早さ),
+                            createStatus("まもり", "yokaiList-yokai-status-守り", status.def),
+                            createStatus("すばやさ", "yokaiList-yokai-status-素早さ", status.spd),
                         ],
                     }),
                 ],
@@ -155,7 +155,7 @@ const createYokaiElement = (data) => {
                 children: [
                     el("div", "flex spaceAround fullWidth", {
                         children: [
-                            createInfo("スキル", "yokaiList-yokai-スキル", data.スキル),
+                            createInfo("スキル", "yokaiList-yokai-スキル", data.ability?.name),
                         ],
                     }),
                 ],
@@ -166,10 +166,10 @@ const createYokaiElement = (data) => {
     // ---- 右側 ----
     const right = el("div", "yokaiList-yokai-right", {
         children: [
-            createInfo("攻撃", "yokaiList-yokai-攻撃", data.攻撃),
-            createInfo("妖術", "yokaiList-yokai-妖術", data.妖術),
-            createInfo("必殺", "yokaiList-yokai-必殺技", data.必殺技),
-            createInfo("取憑", "yokaiList-yokai-とりつく", data.とりつく),
+            createInfo("攻撃", "yokaiList-yokai-攻撃", data.skills.attack?.name),
+            createInfo("妖術", "yokaiList-yokai-妖術", data.skills.technique?.name),
+            createInfo("必殺", "yokaiList-yokai-必殺技", data.skills.soultimate?.name),
+            createInfo("取憑", "yokaiList-yokai-とりつく", data.skills.inspirit?.name),
         ],
     });
 
@@ -218,7 +218,7 @@ const createDataElements = (dataList) => {
 
         const yokaiElement = createYokaiElement(data);
         yokaiElement.dataset.yokaiDataIndex = i;
-        yokaiElement.dataset.yokaiType = data.種類 ?? 0;
+        yokaiElement.dataset.yokaiType = data.isBoss ? 1 : 0;
         fragment.append(yokaiElement);
     }
 
@@ -242,18 +242,18 @@ const keywordMenu = document.querySelector(".yokaiList-settingMenu[data-setting-
 const orderMenu = document.querySelector(".yokaiList-settingMenu[data-setting-type='order']");
 const sRankMenu = document.querySelector(".yokaiList-settingMenu[data-setting-type='sRank']");
 const yokaiClassMenu = document.querySelector(".yokaiList-settingMenu[data-setting-type='yokaiClass']");
-
+const bossMenu = document.querySelector(".yokaiList-settingMenu[data-setting-type='boss']");
 
 
 const keywordSearchKeys = [
-    "妖怪名",
-    "得意属性",
-    "苦手属性",
-    "スキル",
-    "攻撃",
-    "妖術",
-    "必殺技",
-    "とりつく",
+    "name",
+    "strongElement",
+    "weakElement",
+    "ability.name",
+    "skills.attack.name",
+    "skills.technique.name",
+    "skills.soultimate.name",
+    "skills.inspirit.name",
 ];
 
 const filterDisplayingYokaiList = () => {
@@ -262,6 +262,7 @@ const filterDisplayingYokaiList = () => {
     // const orderValue = orderMenu.value;
     // sRank = sRankMenu.checked;
     const yokaiClass = yokaiClassMenu.value;
+    const boss = bossMenu.value;
 
 
     for (const yokaiElement of document.querySelectorAll(".yokaiList-yokai")) {
@@ -272,15 +273,36 @@ const filterDisplayingYokaiList = () => {
 
         let displayOk = true;
 
-        if (yokaiClass !== "all" && yokaiClass !== yokaiData.種族) {
+        if (yokaiClass !== "all" && yokaiClass !== yokaiData.tribe) {
             displayOk = false;
+        }
+        if (boss === "noDisplay") {
+            if (currentYokaiType === 0) {
+                displayOk = true;
+            } else {
+                displayOk = false;
+            }
+        } else if (boss === "display") {
+            displayOk = true;
+        } else if (boss === "onlyDisplay") {
+            if (currentYokaiType === 0) {
+                displayOk = false;
+            } else {
+                displayOk = true;
+            }
         }
 
         if (displayOk) {
-            for (const key of keywordSearchKeys) {
+            for (const adressString of keywordSearchKeys) {
+                const adress = adressString.split(".");
+                let currentDir = yokaiData;
+                for (const key of adress) {
+                    currentDir = currentDir?.[key];
+                    if (!currentDir) continue;
+                }
                 if (
-                    yokaiData[key] &&
-                    yokaiData[key].includes(keyword)
+                    currentDir &&
+                    currentDir.includes(keyword)
                 ) {
                     displayOk = true;
                     break;
@@ -313,37 +335,29 @@ const sortYokaiDataList = (yokaiDataList, orderValue) => {
     const sortedYokaiDataList = [...yokaiDataList].sort((a, b) => {
         if (orderValue.includes("status-")) {
             const string = orderValue.replace("status-", "");
+            const aIsBoss = a.isBoss;
+            const bIsBoss = b.isBoss;
+            const aLvName = aIsBoss ? "lv1" : sRank ? "lv99S" : "lv99";
+            const bLvName = bIsBoss ? "lv1" : sRank ? "lv99S" : "lv99";;
             if (string === "total") {
-                if (sRank) {
-                    const bTotal = b.Lv99S.HP + b.Lv99S.力 + b.Lv99S.妖力 + b.Lv99S.守り + b.Lv99S.素早さ;
-                    const aTotal = a.Lv99S.HP + a.Lv99S.力 + a.Lv99S.妖力 + a.Lv99S.守り + a.Lv99S.素早さ;
-                    return bTotal - aTotal;
-                } else {
-                    const bTotal = b.Lv99.HP + b.Lv99.力 + b.Lv99.妖力 + b.Lv99.守り + b.Lv99.素早さ;
-                    const aTotal = a.Lv99.HP + a.Lv99.力 + a.Lv99.妖力 + a.Lv99.守り + a.Lv99.素早さ;
-                    return bTotal - aTotal;
-                }
+                const bTotal = b.stats[bLvName].hp + b.stats[bLvName].str + b.stats[bLvName].spi + b.stats[bLvName].def + b.stats[bLvName].spd;
+                const aTotal = a.stats[aLvName].hp + a.stats[aLvName].str + a.stats[aLvName].spi + a.stats[aLvName].def + a.stats[aLvName].spd;
+                return bTotal - aTotal;
                 
             } else if (string.includes("add-")) {
                 const statuses = string.replace("add-", "").split("+");
                 const status1 = statuses[0];
                 const status2 = statuses[1];
-                if (sRank) {
-                    return (b.Lv99S[status1] + b.Lv99S[status2]) - (a.Lv99S[status1] + a.Lv99S[status2]);
-                } else {
-                    return (b.Lv99[status1] + b.Lv99[status2]) - (a.Lv99[status1] + a.Lv99[status2]);
-                }
+                return (b.stats[bLvName][status1] + b.stats[bLvName][status2]) - (a.stats[aLvName][status1] + a.stats[aLvName][status2]);
             } else {
-                if (sRank) {
-                    return b.Lv99S[string] - a.Lv99S[string];
-                } else {
-                    return b.Lv99[string] - a.Lv99[string];
-                }
+                return b.stats[bLvName][string] - a.stats[aLvName][string];
             }
         } else if (orderValue === "ランク") {
-            return getRankNum(a.ランク) - getRankNum(b.ランク);
+            return getRankNum(a.rank) - getRankNum(b.rank);
         } else if (orderValue === "妖怪名") {
-            return a.妖怪名.localeCompare(b.妖怪名, "ja");
+            return a.name.localeCompare(b.name, "ja");
+        } else if (orderValue === "dexNo") {
+            return a.dexNo - b.dexNo;
         }
         return 0;
     });
@@ -363,6 +377,7 @@ const sortYokaiDataList = (yokaiDataList, orderValue) => {
 let sRank = sRankMenu.checked;
 
 const statusNames = ["HP", "力", "妖力", "守り", "素早さ"];
+const statusNamesOfficial = ["hp", "str", "spi", "def", "spd"];
 
 const renderYokaiList = () => {
 
@@ -376,10 +391,12 @@ const renderYokaiList = () => {
 
 
     // ソート処理
-    const sortedYokaiDataList = sortYokaiDataList(
-        allYokaiData[0],
-        orderValue
-    );
+    for (const yokaiData of allYokaiData) {
+        sortYokaiDataList(
+            yokaiData,
+            orderValue
+        );
+    }
 
     yokaiElements.sort((a, b) => {
         const aIndex = allYokaiData[
@@ -401,11 +418,16 @@ const renderYokaiList = () => {
     for (const yokaiElement of yokaiElements) {
         yokaiListListContainer.append(yokaiElement);
         
+        if (yokaiElement.dataset.yokaiType === "1") continue;
+        
         // アゲランク後ステータスに切り替える処理
-        const statusDict = allYokaiData[yokaiElement.dataset.yokaiType][yokaiElement.dataset.yokaiDataIndex][sRank ? "Lv99S" : "Lv99"];
+        const statusLvName = sRank ? "lv99S" : "lv99";
+        const statusDict = allYokaiData[yokaiElement.dataset.yokaiType][yokaiElement.dataset.yokaiDataIndex].stats[statusLvName];
 
-        for (const statusName of statusNames) {
-            yokaiElement.querySelector(`.yokaiList-yokai-status-${statusName}`).textContent = statusDict[statusName];
+        for (let i = 0; i < statusNames.length; i++) {
+            const statusName = statusNames[i];
+            const statusNameOfficial = statusNamesOfficial[i];
+            yokaiElement.querySelector(`.yokaiList-yokai-status-${statusName}`).textContent = statusDict?.[statusNameOfficial];
         }
     }
 }
@@ -420,24 +442,40 @@ const allYokaiData = [];
 
 const init = async () => {
 
-    const yokaiDataList = await loadJson("./json/data.json");
-    allYokaiData.push(yokaiDataList);
-    // アゲランク後のステータス情報を追加
-    for (const dataList of allYokaiData) {
-        for (const data of dataList) {
-            const dataLv99 = data.Lv99;
-            data.Lv99S = {
-                "HP": calcAgerankStatusYokaiwatch3(dataLv99.HP, getRankNum(data.ランク)),
-                "力": calcAgerankStatusYokaiwatch3(dataLv99.力, getRankNum(data.ランク)),
-                "妖力": calcAgerankStatusYokaiwatch3(dataLv99.妖力, getRankNum(data.ランク)),
-                "守り": calcAgerankStatusYokaiwatch3(dataLv99.守り, getRankNum(data.ランク)),
-                "素早さ": calcAgerankStatusYokaiwatch3(dataLv99.素早さ, getRankNum(data.ランク))
+    const yokaiData = await loadJson("./json/yokai_all.json");
+    const yokaiDataList = yokaiData.yokai;
+
+    const normalYokaiList = [];
+    const bossYokaiList = [];
+    for (const data of yokaiDataList) {
+        // ボスかどうかの情報を追加
+        const isBoss = !data.stats.lv99 || data.dexNo === null;
+        data.isBoss = isBoss;
+
+        // アゲランク後のステータス情報を追加
+        if (!isBoss) {
+            const dataLv99 = data.stats.lv99;
+            data.stats.lv99S = {
+                "hp": calcAgerankStatusYokaiwatch3(dataLv99.hp, getRankNum(data.rank)),
+                "str": calcAgerankStatusYokaiwatch3(dataLv99.str, getRankNum(data.rank)),
+                "spi": calcAgerankStatusYokaiwatch3(dataLv99.spi, getRankNum(data.rank)),
+                "def": calcAgerankStatusYokaiwatch3(dataLv99.def, getRankNum(data.rank)),
+                "spd": calcAgerankStatusYokaiwatch3(dataLv99.spd, getRankNum(data.rank))
             };
         }
+
+        if (isBoss) bossYokaiList.push(data);
+        else normalYokaiList.push(data);
     }
 
+    allYokaiData.push(normalYokaiList);
+    allYokaiData.push(bossYokaiList);
+    
+    
 
-    createDataElements(yokaiDataList);
+
+    createDataElements(normalYokaiList);
+    createDataElements(bossYokaiList);
 
     
     filterDisplayingYokaiList();
@@ -459,8 +497,6 @@ init();
 
 
 
-// JSONファイルのソース
-// https://spwiki.net/youkaiwatch3/
 
 
 
